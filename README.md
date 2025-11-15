@@ -201,5 +201,4 @@ Use the admin account first to explore dashboards and verify that basic data (de
 
 ---
 
-repeated commits for completing the commit milestones
 
