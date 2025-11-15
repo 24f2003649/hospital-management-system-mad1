@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block title %}Treatment{% endblock %}
+{% block content %}
+  <h2 class="mb-3">Treatment for Appointment #{{ appt.id }}</h2>
+  <form method="post" class="card card-body">
+    <div class="mb-3">
+      <label class="form-label">Diagnosis</label>
+      <textarea class="form-control" name="diagnosis" rows="3" required></textarea>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Prescription</label>
+      <textarea class="form-control" name="prescription" rows="3"></textarea>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Notes</label>
+      <textarea class="form-control" name="notes" rows="3"></textarea>
+    </div>
+    <button class="btn btn-success" type="submit">Save</button>
+    <a class="btn btn-secondary" href="{{ url_for('doctor.today_appointments') }}">Back</a>
+  </form>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+{% block title %}Patient Dashboard{% endblock %}
+{% block content %}
+  <h2 class="mb-3">Patient Dashboard</h2>
+
+  {% if upcoming %}
+    <div class="alert alert-info">
+      <strong>Upcoming Appointments:</strong>
+      <ul class="mb-0">
+        {% for appt in upcoming %}
+          <li>{{ appt.date }} at {{ appt.time }} with Dr. {{ appt.doctor.name if appt.doctor else '' }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <ul class="list-group mt-4">
+    <li class="list-group-item">
+      <a href="{{ url_for('patient.search_doctors') }}">Search Doctors</a>
+    </li>
+    <li class="list-group-item">
+      <a href="{{ url_for('patient.book_appointment') }}">Book Appointment</a>
+    </li>
+    <li class="list-group-item">
+      <a href="{{ url_for('patient.my_appointments') }}">My Appointments</a>
+    </li>
+    <li class="list-group-item">
+      <a href="{{ url_for('patient.edit_profile') }}">Edit Profile</a>
+    </li>
+  </ul>
+{% endblock %}

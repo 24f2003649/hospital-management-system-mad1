@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% block title %}Doctor Dashboard{% endblock %}
+{% block content %}
+  <h2 class="mb-3">Doctor Dashboard</h2>
+
+  <ul class="list-group">
+    <li class="list-group-item">
+      <a href="{{ url_for('doctor.set_availability') }}">Set Availability</a>
+    </li>
+    <li class="list-group-item">
+      <a href="{{ url_for('doctor.today_appointments') }}">Today</a>
+    </li>
+    <li class="list-group-item">
+      <a href="{{ url_for('doctor.week_appointments') }}">This Week</a>
+    </li>
+    <li class="list-group-item">
+      <a href="{{ url_for('doctor.doctor_patients') }}">My Patients</a>
+    </li>
+  </ul>
+{% endblock %}
+
+
+
+
+

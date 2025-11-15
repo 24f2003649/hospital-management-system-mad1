@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+  <h2 class="mb-3">Patients</h2>
+  {% if patients %}
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Contact</th>
+          <th>Age</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in patients %}
+          <tr>
+            <td>{{ p.name }}</td>
+            <td>{{ p.user.email if p.user else '' }}</td>
+            <td>{{ p.contact }}</td>
+            <td>{{ p.age }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="alert alert-info">No patients found.</div>
+  {% endif %}
+{% endblock %}

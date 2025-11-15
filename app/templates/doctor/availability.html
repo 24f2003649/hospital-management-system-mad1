@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+{% block title %}Availability{% endblock %}
+{% block content %}
+  <h2 class="mb-3">My Availability</h2>
+
+  <form method="post" class="card card-body mb-4">
+    <div class="row g-2 align-items-end mb-2">
+      <div class="col-md-5">
+        <label class="form-label">Date (next 7 days)</label>
+        <input
+          type="date"
+          name="date"
+          class="form-control"
+          required
+          min="{{ today_str }}"
+          max="{{ max_day_str }}"
+        >
+      </div>
+      <div class="col-md-5">
+        <label class="form-label">Time (08:00–17:00)</label>
+        <input
+          type="time"
+          name="time"
+          class="form-control"
+          required
+          min="08:00"
+          max="17:00"
+        >
+      </div>
+    </div>
+    <button class="btn btn-success" type="submit">Add Slot</button>
+  </form>
+
+  <h5>Current Slots (today to next 7 days)</h5>
+  <ul class="list-group">
+    {% for s in slots %}
+      <li class="list-group-item">{{ s.date }} at {{ s.time }}</li>
+    {% else %}
+      <li class="list-group-item">No slots yet.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

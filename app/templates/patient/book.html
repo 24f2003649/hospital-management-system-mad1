@@ -1,0 +1,55 @@
+{% extends "layout.html" %}
+{% block title %}Book Appointment{% endblock %}
+{% block content %}
+  <h2 class="mb-3">Book Appointment</h2>
+
+  {# Step 1: choose doctor and click "Show Available Slots" (GET) #}
+  <form method="get" class="card card-body mb-3">
+    <div class="mb-3">
+      <label class="form-label">Doctor</label>
+      <select name="doctor_id" class="form-select" required>
+        <option value="">Select Doctor</option>
+        {% for d in doctors %}
+          <option value="{{ d.id }}" {% if selected_doctor_id == d.id %}selected{% endif %}>
+            {{ d.name }}{% if d.specialization %} ({{ d.specialization }}){% endif %}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-outline-primary" type="submit">Show Available Slots</button>
+  </form>
+
+  {# Step 2: only show slot dropdown + Book button AFTER a doctor is selected #}
+  {% if selected_doctor_id %}
+    <form method="post" class="card card-body">
+      <div class="mb-3">
+        <label class="form-label">Available Slots</label>
+
+        {% if free_slots %}
+          <select name="slot" class="form-select" required>
+            <option value="">Select a time slot</option>
+            {% for s in free_slots %}
+              {# Format time as HH:MM for the value, even if s.time is HH:MM:SS #}
+              {% set time_hm = '%02d:%02d'|format(s.time.hour, s.time.minute) %}
+              <option value="{{ s.doctor_id }}|{{ s.date }}|{{ time_hm }}">
+                {{ s.date }} at {{ s.time }}
+              </option>
+            {% endfor %}
+          </select>
+        {% else %}
+          <div class="alert alert-info mt-2">
+            No free slots for this doctor in the next 7 days. Please choose another doctor.
+          </div>
+        {% endif %}
+      </div>
+
+      {% if free_slots %}
+        <button class="btn btn-primary" type="submit">Book</button>
+      {% endif %}
+    </form>
+  {% endif %}
+
+  <p class="text-muted mt-3">
+    Tip: first pick a doctor and click “Show Available Slots”. Then pick a specific slot and click “Book”.
+  </p>
+{% endblock %}

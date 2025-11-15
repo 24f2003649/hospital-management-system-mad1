@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+{% block title %}My Appointments{% endblock %}
+{% block content %}
+  <h2 class="mb-3">My Appointments</h2>
+  <ul class="list-group">
+    {% for a in appts %}
+      <li class="list-group-item">
+  <div>
+    <strong>{{ a.date }} {{ a.time }}</strong>
+    — Dr. {{ a.doctor.name if a.doctor else '—' }}
+    ({{ a.status }})
+  </div>
+
+  {% if treatments.get(a.id) %}
+    <div class="mt-1">
+      <em>Diagnosis:</em> {{ treatments[a.id].diagnosis }}<br>
+      <em>Prescription:</em> {{ treatments[a.id].prescription or '—' }}
+    </div>
+  {% endif %}
+
+  {% if a.status == 'Scheduled' %}
+    <form action="{{ url_for('patient.edit_appointment', appt_id=a.id) }}" method="get" class="d-inline">
+      <button class="btn btn-warning btn-sm mt-2" type="submit">Reschedule</button>
+    </form>
+    <form action="{{ url_for('patient.cancel_appointment', appt_id=a.id) }}"
+          method="post"
+          class="d-inline"
+          onsubmit="return confirm('Cancel this appointment?');">
+      <button class="btn btn-danger btn-sm mt-2" type="submit">Cancel</button>
+    </form>
+  {% endif %}
+</li>
+    {% else %}
+      <li class="list-group-item">No appointments yet.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

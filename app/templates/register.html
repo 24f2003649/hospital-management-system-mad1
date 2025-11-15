@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <h2 class="mb-3">Register as Patient</h2>
+      <form method="POST" action="{{ url_for('auth.register') }}" class="card card-body">
+        <div class="mb-3">
+          <label class="form-label">Name</label>
+          <input class="form-control" type="text" name="name" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input class="form-control" type="email" name="email" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <input class="form-control" type="password" name="password" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Contact</label>
+          <input class="form-control" type="text" name="contact">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Age</label>
+          <input class="form-control" type="number" name="age">
+        </div>
+        <button class="btn btn-success" type="submit">Register</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

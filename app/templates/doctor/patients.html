@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+{% block title %}My Patients{% endblock %}
+{% block content %}
+  <h2 class="mb-3">My Patients</h2>
+  {% if patients %}
+    <ul class="list-group">
+      {% for p in patients %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-semibold">{{ p.name }}</div>
+            <div class="text-muted small">
+              Email: {{ p.user.email if p.user else '' }} |
+              Contact: {{ p.contact or 'N/A' }}
+            </div>
+          </div>
+          <a class="btn btn-sm btn-outline-primary"
+             href="{{ url_for('doctor.patient_history', patient_id=p.id) }}">
+            View History
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="alert alert-info">No patients found for this doctor yet.</div>
+  {% endif %}
+{% endblock %}

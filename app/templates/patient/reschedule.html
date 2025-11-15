@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+{% block title %}Reschedule Appointment{% endblock %}
+{% block content %}
+  <h2 class="mb-3">Reschedule Appointment</h2>
+
+  <p>
+    Current: {{ appt.date }} at {{ appt.time }}
+    with Dr. {{ appt.doctor.name if appt.doctor else '' }}
+  </p>
+
+  <form method="post" class="card card-body">
+    <div class="mb-3">
+      <label class="form-label">Select New Slot</label>
+      {% if free_slots %}
+        <select name="slot" class="form-select" required>
+          {% for s in free_slots %}
+            {# encode doctor_id, date, time as one string #}
+            {% set value = s.doctor_id ~ '|' ~ s.date ~ '|' ~ s.time %}
+            {% set is_current = (s.date == appt.date and s.time == appt.time) %}
+            <option value="{{ value }}" {% if is_current %}selected{% endif %}>
+              {{ s.date }} at {{ s.time }}{% if is_current %} (current){% endif %}
+            </option>
+          {% endfor %}
+        </select>
+      {% else %}
+        <div class="alert alert-info mt-2">
+          No free slots available for this doctor. Please ask the doctor to update availability.
+        </div>
+      {% endif %}
+    </div>
+    {% if free_slots %}
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+    {% endif %}
+    <a class="btn btn-secondary mt-2" href="{{ url_for('patient.my_appointments') }}">Cancel</a>
+  </form>
+{% endblock %}

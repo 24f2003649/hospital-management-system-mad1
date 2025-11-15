@@ -1,0 +1,33 @@
+__pycache__/
+*.py[cod]
+*$py.class
+
+venv/
+env/
+.venv/
+
+# SQLite database files
+*.db
+*.sqlite
+*.sqlite3
+
+instance/
+*.cfg
+*.ini
+*.env
+.env.*
+.envrc
+
+
+*.log
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+.idea/
+
+dist/
+build/
+*.egg-info/
+
+

@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+  <h2 class="mb-3">Admin Dashboard</h2>
+  <div class="row mb-4">
+    <div class="col">
+      <div class="card p-3">
+        <h5>Total Doctors</h5>
+        <p class="display-6">{{ doctor_count }}</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card p-3">
+        <h5>Total Patients</h5>
+        <p class="display-6">{{ patient_count }}</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card p-3">
+        <h5>Total Appointments</h5>
+        <p class="display-6">{{ appt_count }}</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card p-3">
+        <h5>Today</h5>
+        <p class="display-6">{{ todays_appts }}</p>
+      </div>
+    </div>
+  </div>
+
+  <ul class="list-group">
+    <li class="list-group-item">
+      <a href="{{ url_for('admin.doctors_list') }}">Doctors</a>
+    </li>
+    <li class="list-group-item">
+      <a href="{{ url_for('admin.patients_list') }}">Patients</a>
+    </li>
+    <li class="list-group-item">
+      <a href="{{ url_for('admin.departments_list') }}">Departments</a>
+    </li>
+    <li class="list-group-item">
+      <a href="{{ url_for('admin.appointments_list') }}">Appointments</a>
+    </li>
+  </ul>
+{% endblock %}

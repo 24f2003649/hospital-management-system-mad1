@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+{% block title %}{{ 'New' if mode == 'new' else 'Edit' }} Doctor{% endblock %}
+{% block content %}
+  <h2>{{ 'New' if mode == 'new' else 'Edit' }} Doctor</h2>
+  <form method="post" class="card card-body">
+    <div class="mb-3">
+      <label class="form-label">Name</label>
+      <input class="form-control" type="text" name="name" required value="{{ doctor.name if doctor else '' }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Specialization</label>
+      <input class="form-control" type="text" name="specialization" value="{{ doctor.specialization if doctor else '' }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Department</label>
+      <select class="form-select" name="department_id" required>
+        <option value="">Select</option>
+        {% for dept in departments %}
+          <option value="{{ dept.id }}" {% if doctor and doctor.department_id == dept.id %}selected{% endif %}>
+            {{ dept.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    {% if mode == 'new' %}
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input class="form-control" type="email" name="email" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input class="form-control" type="password" name="password" required>
+      </div>
+    {% endif %}
+    <button class="btn btn-success" type="submit">{{ 'Create' if mode=='new' else 'Update' }}</button>
+    <a class="btn btn-secondary" href="{{ url_for('admin.doctors_list') }}">Cancel</a>
+  </form>
+{% endblock %}

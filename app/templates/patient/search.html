@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+{% block title %}Search Doctors{% endblock %}
+{% block content %}
+  <h2 class="mb-3">Search Doctors</h2>
+
+  <!-- Search form -->
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-6">
+      <input
+        type="text"
+        class="form-control"
+        name="spec"
+        placeholder="Search by specialization or keyword"
+        value="{{ spec or '' }}"
+      >
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-primary" type="submit">Search</button>
+    </div>
+  </form>
+
+  <!-- Results list -->
+  {% if doctors %}
+    <ul class="list-group">
+      {% for d in doctors %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-semibold">{{ d.name }}</div>
+            <div class="text-muted small">
+              Specialization: {{ d.specialization or 'Not specified' }}
+            </div>
+            {% if d.department %}
+              <div class="small">Department: {{ d.department.name }}</div>
+            {% endif %}
+          </div>
+          <div>
+            <!-- Optional: quick link to booking page (you can pass doctor_id as query param) -->
+            <a
+              class="btn btn-sm btn-outline-primary"
+              href="{{ url_for('patient.book_appointment') }}?doctor_id={{ d.id }}"
+            >
+              Book
+            </a>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="alert alert-info mt-3">
+      No doctors found. Try another specialization or keyword.
+    </div>
+  {% endif %}
+{% endblock %}
