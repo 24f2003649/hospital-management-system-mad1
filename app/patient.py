@@ -9,10 +9,8 @@ from datetime import date, datetime
 patient_bp = Blueprint('patient', __name__, url_prefix='/patient')
 
 def get_free_slots_for_doctor(doctor_id):
-    """Return list of free slots for this doctor from today onward."""
     today = date.today()
     slots = []
-    # All future availability of this doctor
     for avail in Availability.query.filter(
         Availability.doctor_id == doctor_id,
         Availability.date >= today
@@ -41,14 +39,13 @@ def search_doctors():
     doctors = query.order_by(Doctor.name).all()
     return render_template('patient/search.html', doctors=doctors, spec=spec)
 
-from datetime import datetime, date
-from sqlalchemy.exc import IntegrityError
+
 
 @patient_bp.route('/book', methods=['GET', 'POST'])
 @role_required('patient')
 def book_appointment():
     if request.method == 'POST':
-        # Patient chooses a specific free slot from a dropdown: "doctor_id|YYYY-MM-DD|HH:MM"
+        # process booking from dropdown
         slot_value = request.form.get('slot')
         if not slot_value:
             flash('Please pick a time slot.')
@@ -58,7 +55,7 @@ def book_appointment():
 
         doctor_id = int(doctor_id_str)
         d_obj = datetime.strptime(d_str.strip(), '%Y-%m-%d').date()
-        # Now we expect HH:MM (no seconds) from the template
+        # getting only HM , no seconds from template
         t_obj = datetime.strptime(t_str.strip(), '%H:%M').time()
 
         appt = Appointment(
@@ -77,10 +74,10 @@ def book_appointment():
             flash('Slot already taken, please pick another.')
         return redirect(url_for('patient.book_appointment'))
 
-    # GET: show form
+    # get: show form
     doctors = Doctor.query.filter_by(is_active=True).order_by(Doctor.name).all()
 
-    # If a doctor is chosen (?doctor_id=...), show that doctor’s free slots
+    # chosen doctors free slots
     selected_doctor_id = request.args.get('doctor_id', type=int)
     today = date.today()
     free_slots = []
@@ -141,7 +138,7 @@ def edit_appointment(appt_id):
             return redirect(url_for('patient.edit_appointment', appt_id=appt.id))
 
         doc_id_str, d_str, t_str = slot_value.split('|')
-        # ensure we are rescheduling with same doctor
+        # ensure rescheduling with same doctor
         if int(doc_id_str) != doctor_id:
             flash('Invalid doctor selection.')
             return redirect(url_for('patient.edit_appointment', appt_id=appt.id))
@@ -159,10 +156,10 @@ def edit_appointment(appt_id):
             flash('That slot is already taken, please choose another.')
         return redirect(url_for('patient.my_appointments'))
 
-    # GET: build list of selectable slots
+    # get: build list of selectable slots
     free_slots = get_free_slots_for_doctor(doctor_id)
 
-    # Also include current appointment slot as an option (even if in the past or outside free list)
+    # also inlcuding current slot
     current_slot = {
         'doctor_id': doctor_id,
         'date': appt.date,

@@ -23,7 +23,7 @@ def register():
         new_user.set_password(password)
 
         db.session.add(new_user)
-        db.session.commit()  # get new_user.id
+        db.session.commit()  #commiting to get new_user.id
 
         new_patient = Patient(
             name=name,

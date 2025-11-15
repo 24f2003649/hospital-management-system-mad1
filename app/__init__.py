@@ -10,23 +10,21 @@ def create_app():
 
     db.init_app(app)
 
-    # Initialize Flask-Login
     login_manager = LoginManager()
-    login_manager.login_view = 'auth.login'  # Redirect here if user is not logged in
+    login_manager.login_view = 'auth.login'  # redirect if not logged in
     login_manager.init_app(app)
 
-    from .models import User  # Import the User model
+    from .models import User
 
     @login_manager.user_loader
     def load_user(user_id):
-        # Flask-Login uses this to reload the user object from the user ID stored in the session
         return User.query.get(int(user_id))
 
     with app.app_context():
         from . import models
         db.create_all()
 
-        # Seed the Admin user if one doesn't exist
+        # seeding the first admin
         if not User.query.filter_by(role='admin').first():
             from werkzeug.security import generate_password_hash
             admin_user = User(

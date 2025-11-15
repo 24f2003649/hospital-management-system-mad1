@@ -5,7 +5,7 @@ from . import db
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
-# List + search departments
+# list + search departments
 @admin_bp.route('/departments')
 @role_required('admin')
 def departments_list():
@@ -15,13 +15,12 @@ def departments_list():
         query = query.filter(Department.name.ilike(f'%{q}%'))  # case-insensitive LIKE
     departments = query.order_by(Department.name.asc()).all()
 
-    # Optional: compute doctors_registered as a simple count per department
+    # count of doctors in dept.
     counts = {}
     for d in departments:
         counts[d.id] = Doctor.query.filter_by(department_id=d.id).count()
     return render_template('admin/departments_list.html', departments=departments, counts=counts, q=q)
 
-# Create department
 @admin_bp.route('/departments/new', methods=['GET', 'POST'])
 @role_required('admin')
 def departments_new():
@@ -41,7 +40,7 @@ def departments_new():
         return redirect(url_for('admin.departments_list'))
     return render_template('admin/department_form.html', mode='new')
 
-# Edit department
+
 @admin_bp.route('/departments/<int:dept_id>/edit', methods=['GET', 'POST'])
 @role_required('admin')
 def departments_edit(dept_id):
@@ -52,7 +51,7 @@ def departments_edit(dept_id):
         if not name:
             flash('Name is required.')
             return render_template('admin/department_form.html', mode='edit', dept=d)
-        # Ensure uniqueness if name changed
+        # name uniqueness check
         existing = Department.query.filter(Department.id != d.id, Department.name == name).first()
         if existing:
             flash('Another department with this name already exists.')
@@ -64,7 +63,7 @@ def departments_edit(dept_id):
         return redirect(url_for('admin.departments_list'))
     return render_template('admin/department_form.html', mode='edit', dept=d)
 
-# Delete department (simple confirm)
+
 @admin_bp.route('/departments/<int:dept_id>/delete', methods=['POST'])
 @role_required('admin')
 def departments_delete(dept_id):
@@ -95,16 +94,16 @@ def doctors_new():
         name = request.form.get('name', '').strip()
         specialization = request.form.get('specialization', '').strip()
         department_id = request.form.get('department_id')
-        # 1. Ensure unique email
+        #unique email check
         if User.query.filter_by(email=email).first():
             flash('Email already exists.')
             return render_template('admin/doctor_form.html', departments=departments, mode='new')
-        # 2. Create User record
+        # user creation
         user = User(email=email, role='doctor')
         user.set_password(password)
         db.session.add(user)
         db.session.commit()
-        # 3. Create Doctor record, link User via user_id
+        # create doctor and link to user
         doctor = Doctor(name=name, specialization=specialization, department_id=department_id, is_active=True, user_id=user.id)
         db.session.add(doctor)
         db.session.commit()

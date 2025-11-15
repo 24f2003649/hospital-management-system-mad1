@@ -12,15 +12,14 @@ doctor_bp = Blueprint('doctor', __name__, url_prefix='/doctor')
 def doctor_dashboard():
     return render_template('doctor/dashboard.html')
 
-from datetime import datetime, date, time as dtime, timedelta
 
 @doctor_bp.route('/availability', methods=['GET', 'POST'])
 @role_required('doctor')
 def set_availability():
     today = date.today()
-    max_day = today + timedelta(days=7)  # limit to next 7 days
-    start_time = dtime(8, 0)   # 08:00
-    end_time = dtime(17, 0)    # 17:00
+    max_day = today + timedelta(days=7)  #  next 7 days
+    start_time = dtime(8, 0)   # time constraints 8 am to 5 pm
+    end_time = dtime(17, 0)
 
     if request.method == 'POST':
         dates = request.form.getlist('date')
@@ -32,19 +31,16 @@ def set_availability():
             if not d_str or not t_str:
                 continue
 
-            # Convert form strings to date/time
+            # string conversion to date/time
             d_obj = datetime.strptime(d_str, '%Y-%m-%d').date()
             t_obj = datetime.strptime(t_str, '%H:%M').time()
-
-            # Rule 1: date must be today or later
+            #valid date
             if d_obj < today:
                 continue
-
-            # Rule 2: date must not be more than 7 days from today
+            # only 7 days ahead
             if d_obj > max_day:
                 continue
-
-            # Rule 3: time must be between 08:00 and 17:00
+            # time constraints
             if t_obj < start_time or t_obj > end_time:
                 continue
 
@@ -71,7 +67,7 @@ def set_availability():
 
         return redirect(url_for('doctor.set_availability'))
 
-    # GET: show only current and upcoming slots within the 7‑day window
+    # show only current and upcoming slots within the 7‑day window
     slots = Availability.query.filter(
         Availability.doctor_id == current_user.doctor_profile.id,
         Availability.date >= today,
@@ -97,7 +93,7 @@ def doctor_appointments():
         doctor_id=current_user.doctor_profile.id
     ).order_by(Appointment.date, Appointment.time).all()
 
-    # Map appointment_id -> treatment
+    # map appointment_id to treatment
     treatments = {t.appointment_id: t for t in Treatment.query.filter(
         Treatment.appointment_id.in_([a.id for a in appts])
     ).all()}
@@ -111,12 +107,12 @@ def set_appointment_status(appt_id):
     appt = Appointment.query.get_or_404(appt_id)
     new_status = request.form.get('status')  # 'Completed' or 'Cancelled'
 
-    # If already cancelled, do not change
+    # prevention of changing already final statuses
     if appt.status == 'Cancelled':
         flash('This appointment is already cancelled and cannot be changed.')
         return redirect(url_for('doctor.week_appointments'))
 
-    # Only allow valid transitions from Scheduled
+    # allowing only from 'Scheduled' to 'Completed' or 'Cancelled'
     if appt.status == 'Scheduled' and new_status in ['Completed', 'Cancelled']:
         appt.status = new_status
         db.session.commit()
@@ -133,7 +129,7 @@ def add_treatment(appt_id):
     appt = Appointment.query.get_or_404(appt_id)
     existing = Treatment.query.filter_by(appointment_id=appt.id).first()
 
-    # If treatment already exists, do not allow another
+    # no repeated treatments
     if existing:
         flash('Treatment is already recorded for this appointment.')
         return redirect(url_for('doctor.doctor_appointments'))
@@ -188,10 +184,8 @@ def doctor_patients():
         doctor_id=current_user.doctor_profile.id
     ).all()
 
-    # Collect unique patient_ids
+    # Collect and load the unique patient_ids
     patient_ids = sorted({a.patient_id for a in appts})
-
-    # Load those patients
     patients = Patient.query.filter(Patient.id.in_(patient_ids)).order_by(Patient.name).all()
 
     return render_template('doctor/patients.html', patients=patients)
@@ -199,18 +193,17 @@ def doctor_patients():
 @doctor_bp.route('/patients/<int:patient_id>/history')
 @role_required('doctor')
 def patient_history(patient_id):
-    # Safety: patient must be one this doctor has actually seen
     doctor_id = current_user.doctor_profile.id
 
     patient = Patient.query.get_or_404(patient_id)
 
-    # All appointments between this doctor and this patient
+    # previous appts. for this doctor and patient
     appts = Appointment.query.filter_by(
         doctor_id=doctor_id,
         patient_id=patient_id
     ).order_by(Appointment.date.desc(), Appointment.time.desc()).all()
 
-    # Map appointment_id -> treatment (if any)
+    # mapping appointment and treatment
     treatments = {
         t.appointment_id: t
         for t in Treatment.query.filter(
