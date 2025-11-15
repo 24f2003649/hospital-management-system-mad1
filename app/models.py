@@ -51,7 +51,6 @@ class Appointment(db.Model):
     date = db.Column(db.Date, nullable=False)
     time = db.Column(db.Time, nullable=False)
     status = db.Column(db.String(50), default='Scheduled')
-    notes = db.Column(db.Text)
     doctor = db.relationship('Doctor', backref='appointments')
     patient = db.relationship('Patient', backref='appointments')
 

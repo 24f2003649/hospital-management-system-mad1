@@ -36,7 +36,7 @@ def create_app():
             db.session.commit()
             print("Admin user created!")
 
-        # Import and register blueprints
+        # registering the blueprints
         from .routes import main_bp
         app.register_blueprint(main_bp)
 
